@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matrice d'audit — Conformité RGPD & Cybersécurité</title>
+<style>
+  :root {
+    --navy: #1F3864;
+    --blue: #2E75B6;
+    --light-blue: #D9E1F2;
+    --light-grey: #F5F5F7;
+    --grey: #E5E5EA;
+    --green: #34C759;
+    --green-bg: #D4EDDA;
+    --green-fg: #155724;
+    --orange: #FF9500;
+    --orange-bg: #FFE5B4;
+    --orange-fg: #8B4513;
+    --red: #FF3B30;
+    --red-bg: #F8D7DA;
+    --red-fg: #721C24;
+    --yellow: #FFCC00;
+    --yellow-bg: #FFF3CD;
+    --yellow-fg: #856404;
+    --na-bg: #E5E5EA;
+    --na-fg: #6C6C70;
+    --text: #1D1D1F;
+    --text-secondary: #6E6E73;
+    --border: #D2D2D7;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08);
+    --shadow-lg: 0 4px 16px rgba(0,0,0,0.10);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    background: var(--light-grey);
+    color: var(--text);
+    line-height: 1.5;
+    padding-bottom: 60px;
+  }
+  header {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--blue) 100%);
+    color: white;
+    padding: 32px 40px;
+    box-shadow: var(--shadow-lg);
+  }
+  header h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; }
+  header .subtitle { font-size: 14px; opacity: 0.85; margin-top: 4px; }
+  .container { max-width: 1400px; margin: 0 auto; padding: 24px 40px; }
+
+  .card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+  .card-header {
+    background: var(--navy);
+    color: white;
+    padding: 14px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .card-header .badge {
+    background: rgba(255,255,255,0.2);
+    border-radius: 10px;
+    padding: 2px 10px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .card-body { padding: 20px; }
+
+  /* Identification */
+  .id-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px;
+  }
+  .id-field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    margin-bottom: 6px;
+  }
+  .id-field input, .id-field select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    background: white;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .id-field input:focus, .id-field select:focus {
+    outline: none;
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(46,117,182,0.15);
+  }
+
+  /* Dashboard */
+  .dashboard {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 20px;
+    margin-bottom: 24px;
+  }
+  @media (max-width: 900px) { .dashboard { grid-template-columns: 1fr; } }
+
+  .score-card {
+    background: white;
+    border-radius: 12px;
+    padding: 28px;
+    box-shadow: var(--shadow);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .score-label { font-size: 12px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; }
+  .score-value { font-size: 56px; font-weight: 700; margin: 8px 0; letter-spacing: -2px; }
+  .score-level {
+    display: inline-block;
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-top: 8px;
+  }
+  .score-level.bon { background: var(--green-bg); color: var(--green-fg); }
+  .score-level.ameliorer { background: var(--yellow-bg); color: var(--yellow-fg); }
+  .score-level.insuffisant { background: var(--orange-bg); color: var(--orange-fg); }
+  .score-level.critique { background: var(--red-bg); color: var(--red-fg); }
+  .score-progress {
+    height: 8px;
+    background: var(--grey);
+    border-radius: 4px;
+    margin-top: 16px;
+    overflow: hidden;
+  }
+  .score-progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--red) 0%, var(--orange) 50%, var(--green) 100%);
+    transition: width 0.4s ease;
+  }
+
+  .stats-card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .stat {
+    padding: 12px;
+    border-radius: 8px;
+    text-align: center;
+  }
+  .stat.conforme { background: var(--green-bg); }
+  .stat.partiel { background: var(--yellow-bg); }
+  .stat.nonconforme { background: var(--red-bg); }
+  .stat.na { background: var(--na-bg); }
+  .stat-num { font-size: 28px; font-weight: 700; }
+  .stat.conforme .stat-num { color: var(--green-fg); }
+  .stat.partiel .stat-num { color: var(--yellow-fg); }
+  .stat.nonconforme .stat-num { color: var(--red-fg); }
+  .stat.na .stat-num { color: var(--na-fg); }
+  .stat-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px; margin-top: 4px; }
+
+  .step-scores {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .step-score-row {
+    display: grid;
+    grid-template-columns: 30px 1fr 80px 100px;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+  }
+  .step-num {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--navy);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 12px;
+  }
+  .step-label { font-weight: 500; }
+  .step-percent { font-weight: 700; text-align: right; }
+  .step-bar { height: 6px; background: var(--grey); border-radius: 3px; overflow: hidden; }
+  .step-bar-fill { height: 100%; transition: width 0.3s; }
+
+  /* Steps */
+  .step {
+    margin-bottom: 24px;
+  }
+  .step-header {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--blue) 100%);
+    color: white;
+    padding: 16px 20px;
+    border-radius: 12px 12px 0 0;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .step-header-num {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .step-header-title {
+    flex: 1;
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .step-header-stats {
+    font-size: 13px;
+    opacity: 0.9;
+  }
+  .step-toggle {
+    transition: transform 0.2s;
+    font-size: 14px;
+  }
+  .step.collapsed .step-toggle { transform: rotate(-90deg); }
+  .step-body {
+    background: white;
+    border-radius: 0 0 12px 12px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    transition: max-height 0.3s ease, opacity 0.3s ease;
+  }
+  .step.collapsed .step-body { display: none; }
+
+  table.audit { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.audit th {
+    background: var(--light-grey);
+    padding: 10px 12px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    color: var(--text-secondary);
+    border-bottom: 2px solid var(--border);
+    position: sticky;
+    top: 0;
+  }
+  table.audit td {
+    padding: 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  table.audit tr:hover { background: var(--light-grey); }
+  table.audit tr:last-child td { border-bottom: none; }
+
+  .col-num { width: 50px; font-weight: 600; color: var(--text-secondary); }
+  .col-point { min-width: 280px; }
+  .col-ref { width: 180px; font-size: 12px; color: var(--text-secondary); font-style: italic; }
+  .col-status { width: 140px; }
+  .col-risk { width: 100px; }
+  .col-priority { width: 80px; text-align: center; }
+  .col-comment { min-width: 200px; }
+
+  .risk-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .risk-badge.critique { background: var(--red); color: white; }
+  .risk-badge.moyen { background: var(--orange); color: white; }
+  .risk-badge.faible { background: var(--yellow); color: var(--text); }
+
+  .priority-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    font-size: 13px;
+    font-weight: 700;
+    color: white;
+  }
+  .priority-badge.p1 { background: var(--red); }
+  .priority-badge.p2 { background: var(--orange); }
+  .priority-badge.p3 { background: var(--yellow); color: var(--text); }
+  .priority-badge.empty { background: var(--grey); color: var(--text-secondary); }
+
+  select.status-select, textarea.cell-input, input.cell-input {
+    width: 100%;
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 13px;
+    font-family: inherit;
+    background: white;
+    transition: all 0.15s;
+  }
+  textarea.cell-input { resize: vertical; min-height: 36px; }
+  select.status-select:focus, textarea.cell-input:focus, input.cell-input:focus {
+    outline: none;
+    border-color: var(--blue);
+    box-shadow: 0 0 0 2px rgba(46,117,182,0.15);
+  }
+  select.status-select.s-conforme { background: var(--green-bg); color: var(--green-fg); border-color: var(--green); font-weight: 600; }
+  select.status-select.s-partiel { background: var(--yellow-bg); color: var(--yellow-fg); border-color: var(--yellow); font-weight: 600; }
+  select.status-select.s-nonconforme { background: var(--red-bg); color: var(--red-fg); border-color: var(--red); font-weight: 600; }
+  select.status-select.s-na { background: var(--na-bg); color: var(--na-fg); border-color: var(--border); font-weight: 600; }
+
+  /* Actions */
+  .toolbar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .btn {
+    padding: 10px 18px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: white;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text);
+  }
+  .btn:hover { background: var(--light-grey); border-color: var(--text-secondary); }
+  .btn.primary { background: var(--navy); color: white; border-color: var(--navy); }
+  .btn.primary:hover { background: var(--blue); border-color: var(--blue); }
+  .btn.danger:hover { background: var(--red-bg); color: var(--red-fg); border-color: var(--red); }
+
+  /* Filters */
+  .filters {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .filter-chip {
+    padding: 6px 14px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: white;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .filter-chip:hover { background: var(--light-grey); }
+  .filter-chip.active { background: var(--navy); color: white; border-color: var(--navy); }
+
+  .save-indicator {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--green);
+    color: white;
+    padding: 10px 18px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: var(--shadow-lg);
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+  }
+  .save-indicator.visible { opacity: 1; }
+
+  @media print {
+    header { background: var(--navy) !important; -webkit-print-color-adjust: exact; }
+    .toolbar, .filters, .step-toggle { display: none !important; }
+    .step.collapsed .step-body { display: block !important; }
+    .card, .step { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Matrice d'audit — Conformité RGPD & Cybersécurité</h1>
+  <div class="subtitle">Outil d'audit pour sites internet — référentiel français (LCEN, RGPD, CNIL, OWASP)</div>
+</header>
+
+<div class="container">
+
+  <div class="toolbar">
+    <button class="btn primary" onclick="exportJSON()">Exporter (JSON)</button>
+    <button class="btn" onclick="document.getElementById('importFile').click()">Importer (JSON)</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)">
+    <button class="btn" onclick="window.print()">Imprimer / PDF</button>
+    <button class="btn" onclick="expandAll()">Tout déplier</button>
+    <button class="btn" onclick="collapseAll()">Tout replier</button>
+    <button class="btn danger" onclick="resetAll()">Réinitialiser</button>
+  </div>
+
+  <div class="card">
+    <div class="card-header">Identification du site audité</div>
+    <div class="card-body">
+      <div class="id-grid">
+        <div class="id-field"><label>URL du site</label><input type="text" id="id-url" placeholder="https://..."></div>
+        <div class="id-field"><label>Raison sociale de l'éditeur</label><input type="text" id="id-editor"></div>
+        <div class="id-field"><label>Hébergeur</label><input type="text" id="id-host"></div>
+        <div class="id-field"><label>Type de site</label>
+          <select id="id-type">
+            <option value="">— Sélectionner —</option>
+            <option>Vitrine</option><option>E-commerce</option><option>SaaS / Application web</option>
+            <option>Blog / Média</option><option>Plateforme</option><option>Autre</option>
+          </select>
+        </div>
+        <div class="id-field"><label>Public ciblé</label>
+          <select id="id-audience">
+            <option value="">— Sélectionner —</option>
+            <option>UE uniquement</option><option>UE + international</option><option>International (hors UE)</option>
+          </select>
+        </div>
+        <div class="id-field"><label>Date de l'audit</label><input type="date" id="id-date"></div>
+        <div class="id-field"><label>Auditeur</label><input type="text" id="id-auditor"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dashboard">
+    <div class="score-card">
+      <div class="score-label">Score global de conformité</div>
+      <div class="score-value" id="score-value">—</div>
+      <div class="score-level" id="score-level">Non évalué</div>
+      <div class="score-progress"><div class="score-progress-bar" id="score-bar" style="width:0%"></div></div>
+    </div>
+    <div class="stats-card">
+      <div class="stats-grid">
+        <div class="stat conforme"><div class="stat-num" id="stat-conforme">0</div><div class="stat-label">Conformes</div></div>
+        <div class="stat partiel"><div class="stat-num" id="stat-partiel">0</div><div class="stat-label">Partiels</div></div>
+        <div class="stat nonconforme"><div class="stat-num" id="stat-nc">0</div><div class="stat-label">Non conformes</div></div>
+        <div class="stat na"><div class="stat-num" id="stat-na">0</div><div class="stat-label">Non applicables</div></div>
+      </div>
+      <div class="step-scores" id="step-scores"></div>
+    </div>
+  </div>
+
+  <div class="filters">
+    <button class="filter-chip active" data-filter="all">Tous les points</button>
+    <button class="filter-chip" data-filter="critique">Risque critique</button>
+    <button class="filter-chip" data-filter="todo">À traiter</button>
+    <button class="filter-chip" data-filter="nonconforme">Non conformes</button>
+    <button class="filter-chip" data-filter="partiel">Partiels</button>
+    <button class="filter-chip" data-filter="conforme">Conformes</button>
+  </div>
+
+  <div id="steps-container"></div>
+
+</div>
+
+<div class="save-indicator" id="save-indicator">Sauvegardé</div>
+
+<script>
+const STEPS = [
+  { num: 1, title: "Identification du site" },
+  { num: 2, title: "Mentions légales & informations obligatoires" },
+  { num: 3, title: "Politique de confidentialité (RGPD)" },
+  { num: 4, title: "Consentement & cookies" },
+  { num: 5, title: "Sécurité technique" },
+  { num: 6, title: "Collecte de données & formulaires" },
+  { num: 7, title: "Synthèse & cotation" },
+];
+
+const POINTS = [
+  // Étape 1
+  { id:"1.1", step:1, point:"URL exacte et raison sociale de l'éditeur identifiée", ref:"—", risk:"Faible", weight:1 },
+  { id:"1.2", step:1, point:"Hébergeur identifié (nom, adresse, téléphone)", ref:"LCEN art. 6-III", risk:"Moyen", weight:2 },
+  { id:"1.3", step:1, point:"Type de site et fonctionnalités (e-commerce, comptes, paiement)", ref:"—", risk:"Faible", weight:1 },
+  { id:"1.4", step:1, point:"Public ciblé déterminé (UE / hors UE) — applicabilité RGPD", ref:"RGPD art. 3", risk:"Moyen", weight:2 },
+  // Étape 2
+  { id:"2.1", step:2, point:"Mentions légales accessibles depuis chaque page", ref:"LCEN art. 6-III-1", risk:"Critique", weight:3 },
+  { id:"2.2", step:2, point:"Identité de l'éditeur (raison sociale, adresse, contact)", ref:"LCEN art. 6-III-1", risk:"Critique", weight:3 },
+  { id:"2.3", step:2, point:"Directeur de publication identifié", ref:"LCEN art. 6-III-2", risk:"Moyen", weight:2 },
+  { id:"2.4", step:2, point:"Coordonnées complètes de l'hébergeur", ref:"LCEN art. 6-III-1", risk:"Moyen", weight:2 },
+  { id:"2.5", step:2, point:"Numéro RCS / SIRET / TVA intracommunautaire", ref:"Code commerce R.123-237", risk:"Moyen", weight:2 },
+  { id:"2.6", step:2, point:"CGU / CGV présentes et accessibles (si applicable)", ref:"Code conso L.221-5", risk:"Moyen", weight:2 },
+  // Étape 3
+  { id:"3.1", step:3, point:"Politique de confidentialité accessible depuis chaque page", ref:"RGPD art. 12-13", risk:"Critique", weight:3 },
+  { id:"3.2", step:3, point:"Identité du responsable de traitement et coordonnées", ref:"RGPD art. 13.1.a", risk:"Critique", weight:3 },
+  { id:"3.3", step:3, point:"Coordonnées du DPO (si désigné)", ref:"RGPD art. 13.1.b / 37", risk:"Moyen", weight:2 },
+  { id:"3.4", step:3, point:"Finalités et bases légales des traitements précisées", ref:"RGPD art. 13.1.c", risk:"Critique", weight:3 },
+  { id:"3.5", step:3, point:"Durées de conservation indiquées", ref:"RGPD art. 13.2.a", risk:"Moyen", weight:2 },
+  { id:"3.6", step:3, point:"Droits des personnes décrits (accès, rectif., effacement, portabilité, opposition)", ref:"RGPD art. 13.2.b / 15-22", risk:"Critique", weight:3 },
+  { id:"3.7", step:3, point:"Transferts hors UE et garanties associées", ref:"RGPD art. 44-49", risk:"Moyen", weight:2 },
+  { id:"3.8", step:3, point:"Date de dernière mise à jour visible", ref:"Bonne pratique CNIL", risk:"Faible", weight:1 },
+  // Étape 4
+  { id:"4.1", step:4, point:"Bandeau cookies présent et conforme aux lignes directrices CNIL", ref:"RGPD + CNIL 2020", risk:"Critique", weight:3 },
+  { id:"4.2", step:4, point:"Refus aussi simple que l'acceptation (bouton « Tout refuser »)", ref:"Délibération CNIL 2020-091", risk:"Critique", weight:3 },
+  { id:"4.3", step:4, point:"Aucun dépôt de cookies traceurs avant consentement", ref:"RGPD art. 7 + ePrivacy", risk:"Critique", weight:3 },
+  { id:"4.4", step:4, point:"Granularité des choix (finalités séparées : audience, marketing, etc.)", ref:"Lignes directrices CNIL", risk:"Moyen", weight:2 },
+  { id:"4.5", step:4, point:"Lien permanent de gestion des préférences", ref:"Recommandation CNIL", risk:"Moyen", weight:2 },
+  { id:"4.6", step:4, point:"Trackers tiers (GA, Meta Pixel, TikTok…) bloqués avant consentement", ref:"RGPD + ePrivacy", risk:"Critique", weight:3 },
+  // Étape 5
+  { id:"5.1", step:5, point:"HTTPS actif sur toutes les pages, pas de mixed content", ref:"RGPD art. 32", risk:"Critique", weight:3 },
+  { id:"5.2", step:5, point:"Certificat SSL/TLS valide, à jour, non auto-signé", ref:"ANSSI / RGPD art. 32", risk:"Critique", weight:3 },
+  { id:"5.3", step:5, point:"En-tête HSTS configuré (Strict-Transport-Security)", ref:"OWASP", risk:"Moyen", weight:2 },
+  { id:"5.4", step:5, point:"En-tête CSP (Content-Security-Policy) configuré", ref:"OWASP", risk:"Moyen", weight:2 },
+  { id:"5.5", step:5, point:"En-têtes X-Frame-Options, X-Content-Type-Options, Referrer-Policy", ref:"OWASP", risk:"Moyen", weight:2 },
+  { id:"5.6", step:5, point:"Version CMS et plugins non exposés publiquement", ref:"ANSSI bonnes pratiques", risk:"Moyen", weight:2 },
+  { id:"5.7", step:5, point:"Fichiers sensibles non accessibles (.git, .env, phpinfo, wp-admin)", ref:"OWASP A05:2021", risk:"Critique", weight:3 },
+  { id:"5.8", step:5, point:"robots.txt et sitemap.xml ne révèlent pas de chemins sensibles", ref:"Bonne pratique", risk:"Faible", weight:1 },
+  { id:"5.9", step:5, point:"Pas de divulgation d'infos dans les en-têtes serveur (Server, X-Powered-By)", ref:"OWASP A05:2021", risk:"Faible", weight:1 },
+  // Étape 6
+  { id:"6.1", step:6, point:"Minimisation des données : seuls les champs nécessaires demandés", ref:"RGPD art. 5.1.c", risk:"Critique", weight:3 },
+  { id:"6.2", step:6, point:"Champs obligatoires clairement identifiés et justifiés", ref:"RGPD art. 13", risk:"Moyen", weight:2 },
+  { id:"6.3", step:6, point:"Information sur la finalité au moment de la collecte", ref:"RGPD art. 13", risk:"Critique", weight:3 },
+  { id:"6.4", step:6, point:"Case à cocher consentement non pré-cochée (newsletter, marketing)", ref:"RGPD art. 7 + Planet49", risk:"Critique", weight:3 },
+  { id:"6.5", step:6, point:"Formulaires soumis en HTTPS uniquement", ref:"RGPD art. 32", risk:"Critique", weight:3 },
+  { id:"6.6", step:6, point:"Protection anti-bot conforme RGPD (hCaptcha, Friendly Captcha)", ref:"RGPD art. 28 + 44", risk:"Moyen", weight:2 },
+  { id:"6.7", step:6, point:"Validation côté serveur (anti-injection, XSS)", ref:"OWASP A03:2021", risk:"Critique", weight:3 },
+  { id:"6.8", step:6, point:"Lien vers la politique de confidentialité au point de collecte", ref:"RGPD art. 13", risk:"Moyen", weight:2 },
+  // Étape 7
+  { id:"7.1", step:7, point:"Cotation globale par critère (Conforme / Partiel / Non conforme / N/A)", ref:"Méthode interne", risk:"Faible", weight:1 },
+  { id:"7.2", step:7, point:"Plan d'action priorisé établi (priorités 1 à 3)", ref:"Méthode interne", risk:"Moyen", weight:2 },
+  { id:"7.3", step:7, point:"Responsable et échéance définis pour chaque action", ref:"Méthode interne", risk:"Moyen", weight:2 },
+];
+
+const STORAGE_KEY = "audit_rgpd_data_v1";
+let state = loadState();
+
+function defaultState() {
+  const s = { meta: {}, items: {} };
+  POINTS.forEach(p => { s.items[p.id] = { status: "", comment: "", action: "" }; });
+  return s;
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultState();
+    const parsed = JSON.parse(raw);
+    const fresh = defaultState();
+    if (parsed.meta) fresh.meta = parsed.meta;
+    if (parsed.items) Object.keys(parsed.items).forEach(k => {
+      if (fresh.items[k]) fresh.items[k] = parsed.items[k];
+    });
+    return fresh;
+  } catch(e) { return defaultState(); }
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  showSaveIndicator();
+}
+
+let saveTimer;
+function showSaveIndicator() {
+  const el = document.getElementById("save-indicator");
+  el.classList.add("visible");
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => el.classList.remove("visible"), 1200);
+}
+
+function statusToScore(s) {
+  if (s === "Conforme") return 1;
+  if (s === "Partiel") return 0.5;
+  if (s === "Non conforme") return 0;
+  return null;
+}
+
+function statusClass(s) {
+  return ({"Conforme":"s-conforme","Partiel":"s-partiel","Non conforme":"s-nonconforme","Non applicable":"s-na"})[s] || "";
+}
+
+function computePriority(item, point) {
+  if (item.status === "Non conforme") {
+    if (point.risk === "Critique") return 1;
+    if (point.risk === "Moyen") return 2;
+    return 3;
+  }
+  if (item.status === "Partiel") {
+    if (point.risk === "Critique") return 2;
+    return 3;
+  }
+  return null;
+}
+
+function renderSteps() {
+  const container = document.getElementById("steps-container");
+  container.innerHTML = "";
+  STEPS.forEach(step => {
+    const points = POINTS.filter(p => p.step === step.num);
+    const stepDiv = document.createElement("div");
+    stepDiv.className = "step";
+    stepDiv.dataset.step = step.num;
+    stepDiv.innerHTML = `
+      <div class="step-header" onclick="toggleStep(${step.num})">
+        <div class="step-header-num">${step.num}</div>
+        <div class="step-header-title">${step.title}</div>
+        <div class="step-header-stats" id="step-stats-${step.num}"></div>
+        <div class="step-toggle">▼</div>
+      </div>
+      <div class="step-body">
+        <table class="audit">
+          <thead><tr>
+            <th class="col-num">N°</th>
+            <th class="col-point">Point de contrôle</th>
+            <th class="col-ref">Référence</th>
+            <th class="col-status">Statut</th>
+            <th class="col-risk">Risque</th>
+            <th class="col-priority">Priorité</th>
+            <th class="col-comment">Constat / Action corrective</th>
+          </tr></thead>
+          <tbody>
+            ${points.map(p => `
+              <tr data-id="${p.id}" data-risk="${p.risk}">
+                <td class="col-num">${p.id}</td>
+                <td>${p.point}</td>
+                <td class="col-ref">${p.ref}</td>
+                <td>
+                  <select class="status-select" data-id="${p.id}" onchange="updateStatus(this)">
+                    <option value="">—</option>
+                    <option>Conforme</option>
+                    <option>Partiel</option>
+                    <option>Non conforme</option>
+                    <option>Non applicable</option>
+                  </select>
+                </td>
+                <td><span class="risk-badge ${p.risk.toLowerCase()}">${p.risk}</span></td>
+                <td class="col-priority"><span class="priority-badge empty" id="prio-${p.id}">—</span></td>
+                <td>
+                  <textarea class="cell-input" data-id="${p.id}" data-field="comment" placeholder="Constat / observation" oninput="updateField(this)" rows="1"></textarea>
+                  <textarea class="cell-input" data-id="${p.id}" data-field="action" placeholder="Action corrective" oninput="updateField(this)" rows="1" style="margin-top:4px"></textarea>
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>`;
+    container.appendChild(stepDiv);
+  });
+  hydrateInputs();
+  recompute();
+}
+
+function hydrateInputs() {
+  // Identification
+  const meta = state.meta;
+  ["url","editor","host","type","audience","date","auditor"].forEach(f => {
+    const el = document.getElementById("id-"+f);
+    if (el && meta[f]) el.value = meta[f];
+    if (el) el.addEventListener("input", () => { state.meta[f] = el.value; saveState(); });
+    if (el && el.tagName === "SELECT") el.addEventListener("change", () => { state.meta[f] = el.value; saveState(); });
+  });
+  // Items
+  POINTS.forEach(p => {
+    const item = state.items[p.id];
+    const sel = document.querySelector(`select.status-select[data-id="${p.id}"]`);
+    if (sel) { sel.value = item.status || ""; sel.className = "status-select " + statusClass(item.status); }
+    document.querySelectorAll(`textarea[data-id="${p.id}"]`).forEach(t => {
+      t.value = item[t.dataset.field] || "";
+    });
+  });
+}
+
+function updateStatus(el) {
+  const id = el.dataset.id;
+  state.items[id].status = el.value;
+  el.className = "status-select " + statusClass(el.value);
+  saveState();
+  recompute();
+  applyFilter(currentFilter);
+}
+
+function updateField(el) {
+  const id = el.dataset.id;
+  state.items[id][el.dataset.field] = el.value;
+  saveState();
+}
+
+function recompute() {
+  let totalWeighted = 0, totalWeight = 0;
+  let counts = { "Conforme":0, "Partiel":0, "Non conforme":0, "Non applicable":0 };
+  const stepStats = {};
+  STEPS.forEach(s => stepStats[s.num] = { weighted:0, weight:0, count:0, conforme:0, partiel:0, nc:0, na:0 });
+
+  POINTS.forEach(p => {
+    const item = state.items[p.id];
+    const s = item.status;
+    if (s) counts[s]++;
+    const score = statusToScore(s);
+    const stepStat = stepStats[p.step];
+    if (s === "Conforme") stepStat.conforme++;
+    else if (s === "Partiel") stepStat.partiel++;
+    else if (s === "Non conforme") stepStat.nc++;
+    else if (s === "Non applicable") stepStat.na++;
+    if (score !== null) {
+      totalWeighted += score * p.weight;
+      totalWeight += p.weight;
+      stepStat.weighted += score * p.weight;
+      stepStat.weight += p.weight;
+      stepStat.count++;
+    }
+    // Priority
+    const prio = computePriority(item, p);
+    const prioEl = document.getElementById(`prio-${p.id}`);
+    if (prioEl) {
+      if (prio) {
+        prioEl.textContent = prio;
+        prioEl.className = "priority-badge p" + prio;
+      } else {
+        prioEl.textContent = "—";
+        prioEl.className = "priority-badge empty";
+      }
+    }
+  });
+
+  // Global score
+  const scoreEl = document.getElementById("score-value");
+  const levelEl = document.getElementById("score-level");
+  const barEl = document.getElementById("score-bar");
+  if (totalWeight > 0) {
+    const pct = totalWeighted / totalWeight;
+    scoreEl.textContent = Math.round(pct * 100) + "%";
+    barEl.style.width = (pct * 100) + "%";
+    let lvl, cls;
+    if (pct >= 0.85) { lvl = "Bon"; cls = "bon"; }
+    else if (pct >= 0.6) { lvl = "À améliorer"; cls = "ameliorer"; }
+    else if (pct >= 0.4) { lvl = "Insuffisant"; cls = "insuffisant"; }
+    else { lvl = "Critique"; cls = "critique"; }
+    levelEl.textContent = lvl;
+    levelEl.className = "score-level " + cls;
+  } else {
+    scoreEl.textContent = "—";
+    levelEl.textContent = "Non évalué";
+    levelEl.className = "score-level";
+    barEl.style.width = "0%";
+  }
+
+  // Counts
+  document.getElementById("stat-conforme").textContent = counts["Conforme"];
+  document.getElementById("stat-partiel").textContent = counts["Partiel"];
+  document.getElementById("stat-nc").textContent = counts["Non conforme"];
+  document.getElementById("stat-na").textContent = counts["Non applicable"];
+
+  // Step scores
+  const stepScoresEl = document.getElementById("step-scores");
+  stepScoresEl.innerHTML = "";
+  STEPS.forEach(s => {
+    const st = stepStats[s.num];
+    const pct = st.weight > 0 ? st.weighted / st.weight : null;
+    const pctText = pct === null ? "—" : Math.round(pct*100) + "%";
+    const color = pct === null ? "#E5E5EA" : pct >= 0.85 ? "var(--green)" : pct >= 0.6 ? "var(--yellow)" : pct >= 0.4 ? "var(--orange)" : "var(--red)";
+    const w = pct === null ? 0 : pct * 100;
+    stepScoresEl.innerHTML += `
+      <div class="step-score-row">
+        <div class="step-num">${s.num}</div>
+        <div class="step-label">${s.title}</div>
+        <div class="step-bar"><div class="step-bar-fill" style="width:${w}%; background:${color}"></div></div>
+        <div class="step-percent">${pctText}</div>
+      </div>`;
+    // Header stats
+    const total = POINTS.filter(p => p.step === s.num).length;
+    const done = st.conforme + st.partiel + st.nc + st.na;
+    const headerStats = document.getElementById(`step-stats-${s.num}`);
+    if (headerStats) headerStats.textContent = `${done}/${total} évalués · ${pctText}`;
+  });
+}
+
+function toggleStep(num) {
+  const el = document.querySelector(`.step[data-step="${num}"]`);
+  el.classList.toggle("collapsed");
+}
+function expandAll() { document.querySelectorAll(".step").forEach(el => el.classList.remove("collapsed")); }
+function collapseAll() { document.querySelectorAll(".step").forEach(el => el.classList.add("collapsed")); }
+
+let currentFilter = "all";
+function applyFilter(filter) {
+  currentFilter = filter;
+  document.querySelectorAll(".filter-chip").forEach(c => c.classList.toggle("active", c.dataset.filter === filter));
+  document.querySelectorAll("table.audit tbody tr").forEach(tr => {
+    const id = tr.dataset.id;
+    const item = state.items[id];
+    const risk = tr.dataset.risk;
+    let show = true;
+    if (filter === "critique") show = (risk === "Critique");
+    else if (filter === "todo") show = (item.status !== "Conforme" && item.status !== "Non applicable");
+    else if (filter === "nonconforme") show = (item.status === "Non conforme");
+    else if (filter === "partiel") show = (item.status === "Partiel");
+    else if (filter === "conforme") show = (item.status === "Conforme");
+    tr.style.display = show ? "" : "none";
+  });
+}
+
+document.querySelectorAll(".filter-chip").forEach(c => c.addEventListener("click", () => applyFilter(c.dataset.filter)));
+
+function exportJSON() {
+  const data = JSON.stringify(state, null, 2);
+  const blob = new Blob([data], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  const name = (state.meta.url || "audit").replace(/[^a-z0-9]/gi, "_").slice(0, 40);
+  a.href = url;
+  a.download = `audit_rgpd_${name}_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importJSON(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      const fresh = defaultState();
+      if (parsed.meta) fresh.meta = parsed.meta;
+      if (parsed.items) Object.keys(parsed.items).forEach(k => { if (fresh.items[k]) fresh.items[k] = parsed.items[k]; });
+      state = fresh;
+      saveState();
+      hydrateInputs();
+      recompute();
+      applyFilter(currentFilter);
+      alert("Audit importé avec succès.");
+    } catch(err) { alert("Fichier invalide : " + err.message); }
+  };
+  reader.readAsText(file);
+  event.target.value = "";
+}
+
+function resetAll() {
+  if (!confirm("Réinitialiser tout l'audit ? Cette action est irréversible.")) return;
+  state = defaultState();
+  saveState();
+  hydrateInputs();
+  recompute();
+  applyFilter("all");
+}
+
+// Init
+renderSteps();
+</script>
+
+</body>
+</html>
