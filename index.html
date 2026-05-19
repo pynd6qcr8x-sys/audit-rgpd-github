@@ -63,6 +63,27 @@
   .notice-banner-icon { font-size: 16px; flex-shrink: 0; }
   .container { max-width: 1400px; margin: 0 auto; padding: 24px 40px; }
 
+  .callout {
+    background: #EEF2F8;
+    border-left: 4px solid var(--blue);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    color: var(--text);
+    font-size: 13.5px;
+    line-height: 1.55;
+    box-shadow: var(--shadow);
+  }
+  .callout-title {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--navy);
+    margin-bottom: 6px;
+  }
+  .callout p { margin: 0; }
+
   .card {
     background: white;
     border-radius: 12px;
@@ -439,6 +460,11 @@
 </div>
 
 <div class="container">
+
+  <div class="callout">
+    <div class="callout-title">Note méthodologique — périmètre de la matrice</div>
+    <p>La matrice de référence consultée constitue une bonne grille de départ pour un audit de site internet, couvrant correctement les obligations LCEN, l'information RGPD (art. 12-13), le consentement cookies et l'hygiène OWASP de surface. Elle reste cependant centrée sur la «&nbsp;façade&nbsp;» du site et n'aborde pas la gouvernance, la sous-traitance, les sujets de sécurité profonde ni les spécificités sectorielles.</p>
+  </div>
 
   <div class="toolbar">
     <button class="btn primary" onclick="exportJSON()">Exporter (JSON)</button>
